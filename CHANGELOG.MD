@@ -1,6 +1,8 @@
 UNRELEASED
 
 
+- Kundendaten decodiert ausgeben
+
 1.0.4 [17.08.2026]
 - direkter Zugriff auf PDF-Rechnung nicht mehr möglich
 - PDF/A-3 Unterstützung hinzugefügt

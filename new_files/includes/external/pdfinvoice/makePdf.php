@@ -66,7 +66,7 @@ class makePdf
         if ($order->billing['postcode'] == $order->customer['postcode']) {
           if ($order->billing['street_address'] == $order->customer['street_address']) {
             $pdf_smarty->assign('csID', $order->customer['csID']);
-            $pdf_smarty->assign('vatID', $order->customer['vat_id']);
+            $pdf_smarty->assign('vatID', encode_htmlspecialchars($order->customer['vat_id']));
           }
         }
       }
@@ -75,7 +75,7 @@ class makePdf
     } else {
       $pdf_smarty->assign('address_label_customer', xtc_address_format($order->customer['format_id'], $order->customer, 1, '', '<br />'));
       $pdf_smarty->assign('csID', $order->customer['csID']);
-      $pdf_smarty->assign('vatID', $order->customer['vat_id']);
+      $pdf_smarty->assign('vatID', encode_htmlspecialchars($order->customer['vat_id']));
       $pdf_smarty->assign('gender', $order->customer['gender']);
       $pdf_smarty->assign('name', $order->customer['name']);
     }
@@ -160,7 +160,7 @@ class makePdf
         $pdf_smarty->assign('PAYMENT_INFO', $paypal->get_payment_instructions($order->info['order_id']));
       }
     }
-    $pdf_smarty->assign('COMMENTS', nl2br($order->info['comments']));
+    $pdf_smarty->assign('COMMENTS', nl2br(encode_htmlspecialchars($order->info['comments'])));
     $pdf_smarty->assign('DATE', xtc_date_long($order->info['date_purchased']));
     $pdf_smarty->assign('INVOICE_NUMBER', isset($order->info['ibn_billnr']) && $order->info['ibn_billnr'] != '' ? $order->info['ibn_billnr'] :  $order->info['order_id']);
     $pdf_smarty->assign('INVOICE_DATE', isset($order->info['ibn_billdate']) && $order->info['ibn_billdate'] != '0000-00-00' ? xtc_date_short($order->info['ibn_billdate']) :  xtc_date_short($order->info['date_purchased']));
