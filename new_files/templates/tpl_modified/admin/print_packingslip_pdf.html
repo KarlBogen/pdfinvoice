@@ -102,7 +102,7 @@ div.qr .num {font-size:10px;text-align: center;}
   {* EOF html2pdf Footer wird auf jeder Seite angezeigt *}
 
   {* BOF Logo wird absolute positioniert *}
-  <div class="logo"><img src="{$logo_path}logo_invoice.png" alt="{$smarty.const.STORE_NAME}" /></div>
+  <div class="logo"><img src="{$logo_path}logo_invoice.png" alt="{$smarty.const.STORE_NAME|replace:'"':'&quot;'}" /></div>
   {* EOF Logo wird absolute positioniert *}
 
   {* BOF Falz- und Lochermarken werden absolute positioniert *}

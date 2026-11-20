@@ -1,6 +1,6 @@
 UNRELEASED
 
-
+- Doppelte Anführungszeichen in Template-Textausgaben korrigieren
 - Kundendaten decodiert ausgeben
 
 1.0.4 [17.08.2026]
