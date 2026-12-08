@@ -1,5 +1,6 @@
 UNRELEASED
 
+- zweiten Parameter für Aufruf "function getOrderData()" hinzugefügt
 - Doppelte Anführungszeichen in Template-Textausgaben korrigieren
 - Kundendaten decodiert ausgeben
 
