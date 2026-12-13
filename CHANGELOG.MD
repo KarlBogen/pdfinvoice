@@ -1,5 +1,7 @@
 UNRELEASED
 
+1.0.5 [13.12.2026]
+- Update "html2pdf" v5.4.0
 - zweiten Parameter für Aufruf "function getOrderData()" hinzugefügt
 - Doppelte Anführungszeichen in Template-Textausgaben korrigieren
 - Kundendaten decodiert ausgeben

@@ -28,3 +28,6 @@ Für den PDF Bereich wird „**TCPDF**“ genutzt.
 **Das Modul benötigt *mod*ified eCommerce Shopsoftware Version 3.0.0 oder höher**
 
 Getestet wurde das Modul mit den stable Versionen "3.1.6", "3.2.0" und "3.3.0".
+
+
+**Hinweis ab Version 1.0.5: Html2Pdf mutzt PHP >=8.3 (niedrigere Versionen erzeugen bei jedem Aufruf einen Warnhinweis in den Logs)**
