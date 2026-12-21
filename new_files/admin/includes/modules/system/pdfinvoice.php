@@ -17,7 +17,7 @@
 defined('_VALID_XTC') or die('Direct Access to this location is not allowed.');
 
 define('MODULE_PDFINVOICE_COPYRIGHT', ' © by <a href="https://github.com/KarlBogen" target="_blank" style="color: #e67e22; font-weight: bold;">Karl</a>');
-define('MODULE_PDFINVOICE_VERSION', '1.0.5');
+define('MODULE_PDFINVOICE_VERSION', '1.0.6');
 
 if ($_SESSION['language_code'] == 'de') {
   define(
@@ -84,7 +84,7 @@ class pdfinvoice
     $this->description = '';
     $this->description .= '<a class="button btnbox" style="text-align:center;" href="' . xtc_href_link(FILENAME_MODULE_EXPORT, 'set=system&module=' . $this->code . '&action=edit') . '">' . BUTTON_EDIT . '</a><br />';
     if (defined('MODULE_PDFINVOICE_INVOICE_STATUS')) $this->description .= '<a class="button btnbox but_green" style="text-align:center;" onclick="this.blur();" href="' . xtc_href_link(FILENAME_MODULE_EXPORT, 'set=system&module=' . $this->code . '&action=update') . '">Update</a><br /><br />';
-    $this->description .= '<a class="button btnbox but_red" style="text-align:center;" onclick="return confirmLink(\'' . MODULE_PDFINVOICE_DELETE_CONFIRM . '\', \'\' ,this);" href="' . xtc_href_link(FILENAME_MODULE_EXPORT, 'set=system&module=' . $this->code . '&action=custom') . '">' . MODULE_PDFINVOICE_DELETE_BUTTON . '</a><br />';
+    $this->description .= '<a class="button btnbox but_red" style="text-align:center;" onclick="return confirmPostLink(\'' . MODULE_PDFINVOICE_DELETE_CONFIRM . '\', \'\' ,this);" href="' . xtc_href_link(FILENAME_MODULE_EXPORT, 'set=system&module=' . $this->code . '&action=custom') . '">' . MODULE_PDFINVOICE_DELETE_BUTTON . '</a><br />';
     $this->description .= MODULE_PDFINVOICE_TEXT_DESCRIPTION;
     $this->sort_order = ((defined('MODULE_PDFINVOICE_INVOICE_SORT_ORDER')) ? MODULE_PDFINVOICE_INVOICE_SORT_ORDER : '');
     $this->enabled = ((defined('MODULE_PDFINVOICE_INVOICE_STATUS') && MODULE_PDFINVOICE_INVOICE_STATUS == 'true') ? true : false);
@@ -99,7 +99,7 @@ class pdfinvoice
   public function display()
   {
     $text = '<br /><div align="center">' . xtc_button(BUTTON_SAVE) .
-      xtc_button_link(BUTTON_CANCEL, xtc_href_link(FILENAME_MODULE_EXPORT, 'set=' . $_GET['set'] . '&module=' . $this->code) . "</div>");
+      xtc_button_link(BUTTON_CANCEL, xtc_href_link(FILENAME_MODULE_EXPORT, 'set=' . $_GET['set'] . '&module=' . $this->code)) . "</div>";
     return array('text' => $text);
   }
 

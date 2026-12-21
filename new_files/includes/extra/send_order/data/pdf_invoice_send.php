@@ -32,13 +32,25 @@ if (
 
       if ($filePrefix != '') {
         $filename = DIR_FS_DOCUMENT_ROOT . DIR_ADMIN  . 'invoice/' . $filePrefix . '.pdf';
-        if ($email_attachments != '') {
+        /* BOF AGI factur_x 1/1 */
+        if ($email_attachments === '') {
+          $email_attachments = $filename;
+        } elseif (strpos($email_attachments, '::') !== false) {
           $email_attachments = str_replace('::', '::' . $filename . ',', $email_attachments);
         } else {
-          $email_attachments = $filename;
+          $email_attachments = $filename . ',' . $email_attachments;
         }
+        $factur_x_invoice_attachments[] = $filename;
+        /* EOF AGI factur_x 1/1 */
       }
       $pdf_send_with_order_mail = true;
     }
+
+    /* BOF Änderungen für paypalpui gem. Hinweis AGI */
+    // Checkout handles this at checkout_process_end; admin resends must not trigger it.
+    if (!in_array(basename($GLOBALS['PHP_SELF']), array('checkout_process.php', 'orders.php'))) {
+      require (DIR_FS_CATALOG . 'includes/extra/checkout/checkout_process_end/pdf_bill_send.php');
+    }
+    /* BOF Änderungen für paypalpui gem. Hinweis AGI */
   }
 }

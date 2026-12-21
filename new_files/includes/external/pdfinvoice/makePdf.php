@@ -153,12 +153,24 @@ class makePdf
       // DIR_WS_CLASSES kann nicht genutzt werden - im Checkout ist komplette Shop-URL enthalten
       require_once(DIR_FS_CATALOG . 'includes/classes/payment.php');
       $pdf_smarty->assign('PAYMENT_METHOD', payment::payment_title($order->info['payment_method'], $order->info['order_id'], $order->info['language']));
-
-      if (in_array($order->info['payment_method'], array('paypalplus', 'paypalpui'))) {
+      /* BOF Änderungen für paypalpui gem. Hinweis AGI */
+      /*if (in_array($order->info['payment_method'], array('paypalplus', 'paypalpui'))) {
         require_once(DIR_FS_EXTERNAL . 'paypal/classes/PayPalInfo.php');
         $paypal = new PayPalInfo($order->info['payment_method']);
         $pdf_smarty->assign('PAYMENT_INFO', $paypal->get_payment_instructions($order->info['order_id']));
+      }*/
+      if (strpos($order->info['payment_method'], 'paypalplus') !== false) {
+        require_once(DIR_FS_EXTERNAL . 'paypal/classes/PayPalInfo.php');
+        $paypal = new PayPalInfo($order->info['payment_method']);
+        $payment_info = $paypal->get_payment_instructions($order->info['order_id']);
+        $pdf_smarty->assign('PAYMENT_INFO', $paypal->get_payment_instructions($order->info['order_id']));
       }
+      if (!$deliverSlip && strpos($order->info['payment_method'], 'paypalpui') !== false) {
+        require_once(DIR_FS_EXTERNAL . 'paypal/lang/' . $language . '.php');
+        $payment_info = pdfbill_get_paypal_pui_text((int)$oID);
+        $pdf_smarty->assign('PAYMENT_INFO', $paypal->get_payment_instructions($order->info['order_id']));
+      }
+      /* EOF Änderungen für paypalpui gem. Hinweis AGI */
     }
     $pdf_smarty->assign('COMMENTS', nl2br(encode_htmlspecialchars($order->info['comments'])));
     $pdf_smarty->assign('DATE', xtc_date_long($order->info['date_purchased']));
@@ -218,7 +230,7 @@ class makePdf
         $html2pdf->pdf->setKeywords('Invoice, ZUGFerd, XRechnung');
       }
 
-      /* BOF AGI factur_x 1/2 */
+      /* BOF AGI factur_x 1/3 */
       if (!$deliverSlip && defined('MODULE_SYSTEM_FACTUR_X_STATUS') && MODULE_SYSTEM_FACTUR_X_STATUS == 'true') {
         foreach (auto_include(DIR_FS_EXTERNAL . 'factur_x/extra/create/', 'php') as $file) require($file);
         if (!class_exists('FACTUR_X_ORDER')) {
@@ -246,7 +258,7 @@ class makePdf
           $html2pdf->pdf->SetProtection(array('modify'), '', PDFINVOICE_MASTER_PASS);
         }
       }
-      /* EOF AGI factur_x 1/2 */
+      /* EOF AGI factur_x 1/3 */
 
       /* Konvertiert String zu UTF-8 siehe noRiddle https://www.modified-shop.org/forum/index.php?topic=44019.msg416429#msg416429 */
       if (strtolower($_SESSION['language_charset']) != 'utf-8') {
@@ -343,10 +355,19 @@ class makePdf
       );
     } else {
       // send customer mail
+      /* BOF AGI factur_x 2/3 */
+      $invoice_recipient = $order->customer['email_address'];
+      if (!$deliverSlip && defined('MODULE_SYSTEM_FACTUR_X_STATUS') && MODULE_SYSTEM_FACTUR_X_STATUS === 'true') {
+        require_once DIR_FS_EXTERNAL.'factur_x/invoice_data.php';
+        if (function_exists('factur_x_invoice_mail_address')) {
+          $invoice_recipient = factur_x_invoice_mail_address($order->customer) ?: $invoice_recipient;
+        }
+      }
+      /* EOF AGI factur_x 2/3 */
       xtc_php_mail(
         EMAIL_BILLING_ADDRESS,
         EMAIL_BILLING_NAME,
-        $order->customer['email_address'],
+        $invoice_recipient, // $order->customer['email_address'] // AGI factur_x 3/3
         $name,
         '',
         EMAIL_BILLING_REPLY_ADDRESS,
@@ -493,4 +514,36 @@ class makePdf
 
     return $filePrefix;
   }
+
+  /* BOF Änderungen für paypalpui gem. Hinweis AGI */
+  // Read the instructions saved by PayPal PUI; rendering must not contact the payment API.
+  protected function pdfbill_get_paypal_pui_text($orders_id)
+  {
+    if (!function_exists('xtc_date_short')) {
+      require_once(DIR_FS_INC . 'xtc_date_short.inc.php');
+    }
+    $table = defined('TABLE_PAYPAL_INSTRUCTIONS') ? TABLE_PAYPAL_INSTRUCTIONS : 'paypal_instructions';
+    $query = xtc_db_query("SELECT * FROM " . $table . " WHERE orders_id='" . (int)$orders_id . "'");
+    $payment = xtc_db_fetch_array($query);
+    if (!$payment) return false;
+
+    $amount = sprintf('%01.2f', round((float)$payment['amount'], 2)) . ' ' . $payment['currency'];
+    $payDate = xtc_date_short($payment['date']);
+    $fields = array(
+      array('title' => TEXT_PAYPAL_INSTRUCTIONS_AMOUNT, 'field' => $amount),
+      array('title' => TEXT_PAYPAL_INSTRUCTIONS_REFERENCE, 'field' => $payment['reference']),
+    );
+    if ($payDate !== '') {
+      $fields[] = array('title' => TEXT_PAYPAL_INSTRUCTIONS_PAYDATE, 'field' => $payDate);
+    }
+    foreach (array('name' => TEXT_PAYPAL_INSTRUCTIONS_ACCOUNT, 'holder' => TEXT_PAYPAL_INSTRUCTIONS_HOLDER,
+        'iban' => TEXT_PAYPAL_INSTRUCTIONS_IBAN, 'bic' => TEXT_PAYPAL_INSTRUCTIONS_BIC) as $key => $title) {
+      $fields[] = array('title' => $title, 'field' => $payment[$key]);
+    }
+    $title = $payDate !== '' ? sprintf(TEXT_PAYPAL_INSTRUCTIONS_CHECKOUT, $amount, $payDate)
+      : sprintf(TEXT_PAYPAL_INSTRUCTIONS_CHECKOUT_SHORT, $amount);
+    return array(array('title' => $title, 'fields' => $fields));
+  }
+  /* EOF Änderungen für paypalpui gem. Hinweis AGI */
+
 }

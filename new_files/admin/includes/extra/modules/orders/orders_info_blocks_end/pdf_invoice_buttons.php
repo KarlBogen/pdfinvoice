@@ -47,7 +47,7 @@ if (
               echo '<a class="button" href="' . xtc_href_link(FILENAME_PRINT_ORDER_PDFINVOICE, xtc_get_all_get_params(array('oID')) . 'oID=' . $oID . '&send=asap') . '" onclick="return confirm(\'' . PDFINVOICE_CONFIRM_SEND . '\');">' . PDFINVOICE_PRINT_ORDER_SEND . '</a>';
               echo '<a class="button but_green" href="javascript:iframeBox_show(0, \'' . BUTTON_GROUP_PDFINVOICE_INVOICE_TITLE . '\',\'' . FILENAME_PRINT_ORDER_PDFINVOICE . '\', \'&oID=' . $_GET['oID'] . '\');" >' . BUTTON_INVOICE_PDF . '</a>';
             } else {
-              echo '<a class="button ibillnr-btn" onclick="if (typeof postLink === \'function\'){return postLink(this, event);}" href="' . xtc_href_link(FILENAME_ORDERS, xtc_get_all_get_params(array('oID', 'action')) . 'oID=' . $oID . '&action=custom&subaction=set_pdfinvoice_ibillnr') . '">' . BUTTON_BILL . '</a>';
+              echo '<a class="button ibillnr-btn" onclick="return postLink(this, event);" href="' . xtc_href_link(FILENAME_ORDERS, xtc_get_all_get_params(array('oID', 'action')) . 'oID=' . $oID . '&action=custom&subaction=set_pdfinvoice_ibillnr') . '">' . BUTTON_BILL . '</a>';
             }
             echo '<a class="button but_green" href="javascript:iframeBox_show(0, \'' . BUTTON_GROUP_PDFINVOICE_INVOICE_TITLE . '\',\'' . FILENAME_PRINT_PACKINGSLIP_PDFINVOICE . '\', \'&oID=' . $_GET['oID'] . '\');" >' . BUTTON_PACKINGSLIP_PDF . '</a>';
             ?>

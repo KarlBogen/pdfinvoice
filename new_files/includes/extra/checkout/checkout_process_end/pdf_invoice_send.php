@@ -14,9 +14,14 @@
   Released under the GNU General Public License
 -------------------------------------------------------------- */
 
+/* BOF Änderungen für paypalpui gem. Hinweis AGI
+  folgende Zeile zu IF-Anweisung hinzugefügt
+  && (!isset($disable_send_order) || $disable_send_order !== true)
+   EOF Änderungen für paypalpui gem. Hinweis AGI */
 if (
   defined('MODULE_PDFINVOICE_INVOICE_STATUS')
   && MODULE_PDFINVOICE_INVOICE_STATUS == 'true'
+  && (!isset($disable_send_order) || $disable_send_order !== true)
 ) {
 
   // Rechnung wird nach der Bestellung als Anhang einer einzelnen Mail versandt - Vorlage mail/admin/invoice_mail_pdf.txt

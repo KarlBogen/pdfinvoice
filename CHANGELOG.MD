@@ -1,5 +1,14 @@
 UNRELEASED
 
+
+
+
+
+1.0.6 [21.12.2026]
+- micropayment und PayPal-Rechnung senden im Anschluss an den Zahlungsprozess keine Bestellbestätigung und sollten dann auch keine Rechnung senden.
+  Dank Andreas Guder (AGI) wurde das Verhalten für PDFBill hinzugefügt
+- PostLink() - Sicherheitsabfrage hinzugefügt
+
 1.0.5 [13.12.2026]
 - Update "html2pdf" v5.4.0
 - zweiten Parameter für Aufruf "function getOrderData()" hinzugefügt
